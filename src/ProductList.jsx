@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import './ProductList.css';
 import CartItem from './CartItem';
 import { addItem } from './CartSlice';
 function ProductList({ onHomeClick }) {
     const dispatch = useDispatch();
+    const cart = useSelector(state => state.cart.items);
     const [showCart, setShowCart] = useState(false);
     const [showPlants, setShowPlants] = useState(false); // State to control the visibility of the About Us page
-    const [addedToCart, setAddedToCart] = useState({});
+    
 
 
     const plantsArray = [
@@ -305,13 +306,25 @@ const handleAddToCart = (product) => {
           <div className="product-title">{plant.name}</div> {/* Display plant name */}
           {/* Display other plant details like description and cost */}
           <div className="product-description">{plant.description}</div> {/* Display plant description */}
-          <div className="product-cost">${plant.cost}</div> {/* Display plant cost */}
-          <button
-            className="product-button"
-            onClick={() => handleAddToCart(plant)} // Handle adding plant to cart
-          >
-            Add to Cart
-          </button>
+          <div className="product-cost">{plant.cost}</div>
+
+<button
+    className="product-button"
+    onClick={() => handleAddToCart(plant)}
+    disabled={cart.some(item => item.name === plant.name)}
+    style={{
+        backgroundColor: cart.some(item => item.name === plant.name)
+            ? 'gray'
+            : '#4CAF50',
+        cursor: cart.some(item => item.name === plant.name)
+            ? 'not-allowed'
+            : 'pointer'
+    }}
+>
+    {cart.some(item => item.name === plant.name)
+        ? 'Added to Cart'
+        : 'Add to Cart'}
+</button>
         </div>
       ))}
     </div>
